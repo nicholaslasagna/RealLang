@@ -51,7 +51,18 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.emit_c:
         out_path = args.output if args.output else args.input.with_suffix(".c")
-        out_path.write_text(c_source, encoding="utf-8")
+        try:
+            try:
+                same_file = out_path.samefile(args.input)
+            except FileNotFoundError:
+                same_file = False  # A new output path is allowed.
+            if same_file:
+                print(f"error: output {out_path} would overwrite the input file", file=sys.stderr)
+                return 1
+            out_path.write_text(c_source, encoding="utf-8")
+        except OSError as err:
+            print(f"error: could not write {out_path}: {err}", file=sys.stderr)
+            return 1
         print(f"emitted {out_path}")
     return 0
 
