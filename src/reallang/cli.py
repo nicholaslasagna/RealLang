@@ -36,7 +36,15 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("realc requires --check or --emit-c")
 
     source_path = str(args.input)
-    source = args.input.read_text(encoding="utf-8")
+    try:
+        source = args.input.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        print(f"error: could not read {source_path}: expected UTF-8 source", file=sys.stderr)
+        return 1
+    except OSError as err:
+        reason = err.strerror or type(err).__name__
+        print(f"error: could not read {source_path}: {reason}", file=sys.stderr)
+        return 1
     try:
         tokens = lex(source, file=source_path)
         module = parse(tokens, file=source_path)
