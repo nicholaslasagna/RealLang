@@ -65,3 +65,20 @@ def test_emit_c_reports_source_read_errors(
     if input_kind == "non-utf8":
         assert "UTF-8" in captured.err
     assert output.read_text(encoding="utf-8") == "previous build"
+
+
+@pytest.mark.parametrize("literal", ["²", "1²"])
+def test_emit_c_rejects_nondecimal_digits(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], literal: str
+) -> None:
+    source = tmp_path / "program.real"
+    source.write_text(SOURCE.replace("return 0", f"return {literal}"), encoding="utf-8")
+    output = source.with_suffix(".c")
+    output.write_text("previous build", encoding="utf-8")
+
+    assert main([str(source), "--emit-c"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "REAL_LEX_ERROR[E001]" in captured.err
+    assert "Unknown token '²'" in captured.err
+    assert output.read_text(encoding="utf-8") == "previous build"

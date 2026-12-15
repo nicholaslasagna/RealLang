@@ -141,9 +141,9 @@ def lex(source: str, *, file: str | None = None) -> list[Token]:
             emit(kind, word, start_line, start_col)
             continue
 
-        if ch.isdigit():
+        if ch.isdecimal():
             start = i
-            while i < len(source) and source[i].isdigit():
+            while i < len(source) and source[i].isdecimal():
                 i += 1
             column += i - start
             emit(TokenKind.INT, source[start:i], start_line, start_col)
