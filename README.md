@@ -27,6 +27,9 @@ The [llm_study/](llm_study/) directory provides the methodology and scoring harn
 **`i32` uses defined two's-complement wrapping arithmetic** (modulo 2³²). Overflow is not undefined behavior in the RealLang language model.
 
 The C backend lowers `i32` to `int32_t` and routes `+`, `-`, and `*` through explicit `uint32_t`-backed wrapping helpers.
+The signed division overflow case, `-2147483648 / -1`, also wraps to `-2147483648`.
+
+[Runtime regression tests](tests/test_i32_wrapping_runtime.py) compile generated C11 and check the executable's output for addition, subtraction, multiplication, and signed division overflow.
 
 ## Current language
 
@@ -49,3 +52,10 @@ realc examples/hello.real --emit-c
 cc -std=c11 -Wall -Wextra -o hello examples/hello.c && ./hello
 
 python -m pytest
+```
+
+The runtime regression tests require a C11 compiler available as `cc`. To run just the integer-overflow checks:
+
+```bash
+python -m pytest -v tests/test_i32_wrapping_runtime.py
+```
