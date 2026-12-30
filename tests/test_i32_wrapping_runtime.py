@@ -34,6 +34,21 @@ fn main() -> i32 {
     assert run.stdout == "-2147483648\n-1\n0\n"
 
 
+def test_i32_subtraction_wraps_at_both_boundaries(tmp_path: Path):
+    source = """module main;
+fn main() -> i32 {
+  let min: i32 = 2147483647 + 1;
+  let max: i32 = 2147483647;
+  let neg_one: i32 = 0 - 1;
+  print_i32(min - 1);
+  print_i32(max - neg_one);
+  return 0;
+}
+"""
+    run = _compile_and_run(source, tmp_path)
+    assert run.stdout == "2147483647\n-2147483648\n"
+
+
 def test_i32_division_overflow_wraps_at_runtime(tmp_path: Path):
     source = """module main;
 fn main() -> i32 {
